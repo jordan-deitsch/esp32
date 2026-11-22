@@ -25,9 +25,9 @@
 // ===========================
 // Define Servo pins and timing values
 // ===========================
-#define SERVO_PIN (32)
-#define SERVO_MIN_US (1000)
-#define SERVO_MAX_US (2000)
+#define SERVO_PIN (19)
+#define SERVO_MIN_US (500)
+#define SERVO_MAX_US (2500)
 
 // ===========================
 // Declare motor instances

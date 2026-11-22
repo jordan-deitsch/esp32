@@ -38,10 +38,10 @@ void loop() {
   // }
 
   // // Step unipolar stepper
-  // unipolar_stepper.step(1);
+  unipolar_stepper.step(1);
 
-  if(bipolar_stepper.continuous) bipolar_stepper.step(1);
-  if(unipolar_stepper.continuous) unipolar_stepper.step(1);
+  // if(bipolar_stepper.continuous) bipolar_stepper.step(1);
+  // if(unipolar_stepper.continuous) unipolar_stepper.step(1);
   
   delay(10);
 
