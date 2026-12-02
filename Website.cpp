@@ -1,6 +1,7 @@
 #include "Website.h"
 #include <WiFi.h>
 #include <WebServer.h>
+#include <ESPmDNS.h>
 
 // ==========================================
 // WiFi Configuration
@@ -8,6 +9,9 @@
 
 const char* ssid = "LogIntoMordor";
 const char* password = "1network2rule";
+
+// mDNS hostname: the webpage is reachable at http://esp32-motors.local
+const char* mdns_hostname = "esp32-motors";
 
 // Create HTTP server on port 80
 WebServer server(80);
@@ -341,6 +345,18 @@ void Website_setup()
 
     Serial.print("ESP32 IP Address: ");
     Serial.println(WiFi.localIP());
+
+    // Start mDNS responder so the page is reachable by hostname
+    if (MDNS.begin(mdns_hostname)) {
+        MDNS.addService("http", "tcp", 80);
+
+        Serial.print("mDNS Hostname: http://");
+        Serial.print(mdns_hostname);
+        Serial.println(".local");
+    }
+    else {
+        Serial.println("mDNS failed to start. Use the IP address instead.");
+    }
 
     // Configure HTTP endpoints
     server.on("/", HTTP_GET, handleRoot);
