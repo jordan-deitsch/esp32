@@ -34,8 +34,8 @@ inline constexpr uint32_t I2C_FREQUENCY = 400000;
 // Define Servo pins and timing values
 // ===========================
 #define SERVO_PIN (32)
-#define SERVO_MIN_US (500)
-#define SERVO_MAX_US (2500)
+#define SERVO_MIN_US (720)    // Measured 0 deg position (stall below ~667 usec)
+#define SERVO_MAX_US (2190)   // Measured 180 deg position (stall above ~2389 usec)
 
 // ===========================
 // Declare motor instances
