@@ -1,7 +1,7 @@
 #include "DeviceSetup.h"
 #include "Wire.h"
 #include "Website.h"
-#include "src/SX1509/SX1509.h"
+#include "src/Expander/Expander.h"
 #include "src/BipolarStepper/BipolarStepper.h"
 #include "src/UnipolarStepper/UnipolarStepper.h"
 #include <ESP32Servo.h>
@@ -24,7 +24,7 @@ void setup() {
   Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, I2C_FREQUENCY);
 
   // Initialize GPIO expander
-  if (sx1509.setup() == true)
+  if (sx1509.begin() == true)
   {
     Serial.println("SX1509 device found. I2C connections are good.");
   }

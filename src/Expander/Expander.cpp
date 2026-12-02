@@ -1,9 +1,7 @@
-#include "SX1509.h"
-
-namespace Expander {
+#include "Expander.h"
 
 // Constructor
-SX1509::SX1509(
+Expander::Expander(
       uint8_t address,
       uint8_t pin_a,
       uint8_t pin_b,
@@ -26,7 +24,7 @@ SX1509::SX1509(
 
 
 // Initialize the SX1509 device and put the stepper in a known state
-bool SX1509::setup(TwoWire &wire_port) {
+bool Expander::begin(TwoWire &wire_port) {
   if (gpio.begin(address, wire_port) == false) {
     return false;
   }
@@ -51,7 +49,7 @@ bool SX1509::setup(TwoWire &wire_port) {
 
 
 // Move the stepper a signed number of half-steps (blocking)
-void SX1509::stepper_move(int num_steps) {
+void Expander::stepper_move(int num_steps) {
   if (num_steps == 0) {
     return;
   }
@@ -65,7 +63,7 @@ void SX1509::stepper_move(int num_steps) {
 
 
 // Set the stepper speed in RPM (clamped to the min/max step delay)
-void SX1509::set_stepper_speed(int speed_rpm) {
+void Expander::set_stepper_speed(int speed_rpm) {
   step_time_msec = (uint16_t)(60000.0f / ((float)STEPPER_STEPS_PER_REV * (float)speed_rpm));
 
   if (step_time_msec < STEPPER_MIN_DELAY_PER_STEP_MSEC) {
@@ -81,7 +79,7 @@ void SX1509::set_stepper_speed(int speed_rpm) {
 
 
 // Rotate the shift register one bit in the given direction
-void SX1509::stepper_shift(int dir) {
+void Expander::stepper_shift(int dir) {
   uint8_t wrap_bit;
 
   if (dir > 0) {
@@ -98,7 +96,7 @@ void SX1509::stepper_shift(int dir) {
 
 
 // Translate the shift register into expander pin outputs (only writes changed pins)
-void SX1509::stepper_set_phases() {
+void Expander::stepper_set_phases() {
   uint8_t phase_mask = 0x3;
 
   for (int i = 0; i < STEPPER_NUM_PHASES; i++) {
@@ -118,5 +116,3 @@ void SX1509::stepper_set_phases() {
     phase_mask = phase_mask << 2;
   }
 }
-
-} // namespace Expander
