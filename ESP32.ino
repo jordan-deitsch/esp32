@@ -47,11 +47,10 @@ void setup() {
 void loop() {
   Website_loop();
 
-  if(bipolar_stepper.get_continuous()) bipolar_stepper.step(1);
-  if(unipolar_stepper.get_continuous()) unipolar_stepper.step(1);
-  sx1509.update();  // Non-blocking: steps any SX1509 motors that are due
-  
-  delay(10);
+  // Non-blocking: each motor steps only when its own step interval has elapsed
+  bipolar_stepper.update();
+  unipolar_stepper.update();
+  sx1509.update();
 }
 
 

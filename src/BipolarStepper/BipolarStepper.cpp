@@ -1,5 +1,8 @@
 #include "BipolarStepper.h"
 
+#define DEFAULT_STEP_INTERVAL_MSEC (10)  // Matches the previous blocking loop timing
+#define STEP_PULSE_USEC (5)              // STEP high time; driver needs ~1-2 usec minimum
+
 // Constructor
 BipolarStepper::BipolarStepper(
       int step_pin, 
@@ -16,6 +19,9 @@ BipolarStepper::BipolarStepper(
   // Initialize step counter
   number_of_steps = 0;
   continuous = false;
+  steps_remaining = 0;
+  step_interval_msec = DEFAULT_STEP_INTERVAL_MSEC;
+  last_step_msec = 0;
 
   // Set pin mode for all control pins
   pinMode(step_pin, OUTPUT);
@@ -30,39 +36,94 @@ BipolarStepper::BipolarStepper(
 }
 
 
-// Generate step pulses
-void BipolarStepper::step(unsigned long steps) {
-  for (unsigned long i = 0; i < steps; i++) {
-    digitalWrite(step_pin, HIGH);
-    delayMicroseconds(500);
-
-    digitalWrite(step_pin, LOW);
-    delayMicroseconds(500);
-
-    // Inrement step counter for absolute position measurement
-    number_of_steps = number_of_steps + direction;
+// Take one step if motion is requested and the step interval has elapsed (non-blocking)
+void BipolarStepper::update() {
+  if (!is_moving()) {
+    return;
   }
+
+  unsigned long now = millis();
+  if (now - last_step_msec < step_interval_msec) {  // Unsigned subtraction handles millis() rollover
+    return;
+  }
+
+  last_step_msec = now;
+  take_step();
+
+  if (!continuous && steps_remaining > 0) {
+    steps_remaining--;
+  }
+}
+
+
+// Queue a number of steps in the current direction (non-blocking)
+void BipolarStepper::step(unsigned long steps) {
+  steps_remaining += steps;
+}
+
+
+// Stop continuous mode and clear any queued steps
+void BipolarStepper::stop() {
+  continuous = false;
+  steps_remaining = 0;
+}
+
+
+// Generate a single step pulse
+void BipolarStepper::take_step() {
+  digitalWrite(step_pin, HIGH);
+  delayMicroseconds(STEP_PULSE_USEC);
+  digitalWrite(step_pin, LOW);
+
+  // Increment step counter for absolute position measurement
+  number_of_steps = number_of_steps + direction;
 }
 
 
 // Set motor direction
 void BipolarStepper::set_direction(int dir) {
-  direction = dir;
-  if (direction == 1) digitalWrite(dir_pin, HIGH);
-  else if (direction == -1) digitalWrite(dir_pin, LOW);
-  else Serial.println("ERROR: Stepper motor invalid direction");
+  if (dir == 1 || dir == -1) direction = dir;
+  else {
+    Serial.println("ERROR: Stepper motor invalid direction");
+    return;
+  }
+
+  digitalWrite(dir_pin, (direction == 1) ? HIGH : LOW);
 }
 
 
-// Update continuous private variable
+// Update continuous private variable (false stops the motor immediately)
 void BipolarStepper::set_continuous(bool cont) {
-  continuous = cont;
+  if (cont) {
+    continuous = true;
+  }
+  else {
+    stop();
+  }
 }
 
 
 // Get continuous private variable
 bool BipolarStepper::get_continuous() {
   return continuous;
+}
+
+
+// Set the time between steps in msec (min 1 msec)
+void BipolarStepper::set_step_interval(unsigned long msec) {
+  step_interval_msec = (msec < 1) ? 1 : msec;
+}
+
+
+// Number of queued steps left from step()
+unsigned long BipolarStepper::get_steps_remaining() {
+  return steps_remaining;
+}
+
+
+// True while the motor is running continuously or has queued steps
+bool BipolarStepper::is_moving() {
+  return continuous || steps_remaining > 0;
 }
 
 
