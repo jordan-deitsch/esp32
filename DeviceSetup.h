@@ -3,6 +3,7 @@
 
 #include "src/BipolarStepper/BipolarStepper.h"
 #include "src/UnipolarStepper/UnipolarStepper.h"
+#include "src/SX1509/SX1509.h"
 #include <ESP32Servo.h>
 
 // ===========================
@@ -52,5 +53,10 @@ inline constexpr uint8_t SX1509_A_PIN = 0;
 inline constexpr uint8_t SX1509_B_PIN = 1;
 inline constexpr uint8_t SX1509_C_PIN = 2;
 inline constexpr uint8_t SX1509_D_PIN = 3;
+
+// ===========================
+// Declare SX1509 GPIO expander instance
+// ===========================
+extern Expander::SX1509 sx1509;
 
 #endif

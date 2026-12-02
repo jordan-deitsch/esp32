@@ -5,7 +5,6 @@
 #include "src/BipolarStepper/BipolarStepper.h"
 #include "src/UnipolarStepper/UnipolarStepper.h"
 #include <ESP32Servo.h>
-#include <SparkFunSX1509.h>
 
 void setup() {
   // Allow allocation of all timers
@@ -25,10 +24,9 @@ void setup() {
   Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, I2C_FREQUENCY);
 
   // Initialize GPIO expander
-  if (gpio.begin(SX1509_ADDRESS) == true)
+  if (sx1509.setup() == true)
   {
     Serial.println("SX1509 device found. I2C connections are good.");
-    SX1509_setup();
   }
   else
   {
