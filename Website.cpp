@@ -35,8 +35,8 @@ void motorStart(int motor, int direction)
         unipolar_stepper.set_direction(direction);
         unipolar_stepper.set_continuous(true);
 
-        sx1509.set_direction(direction);
-        sx1509.set_continuous(true);
+        sx1509.motor(sx1509_motor_1).set_direction(direction);
+        sx1509.motor(sx1509_motor_1).set_continuous(true);
     }
 }
 
@@ -52,7 +52,7 @@ void motorStop(int motor)
     }
     else if (motor == 2) {
         unipolar_stepper.set_continuous(false);
-        sx1509.set_continuous(false);
+        sx1509.motor(sx1509_motor_1).set_continuous(false);
     }
 }
 

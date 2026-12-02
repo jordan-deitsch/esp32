@@ -8,5 +8,6 @@ UnipolarStepper unipolar_stepper(COIL_A_PIN, COIL_B_PIN, COIL_C_PIN, COIL_D_PIN)
 Servo myservo;
 int servo_angle = 90;      // servo position in degrees
 
-// Define constructor for SX1509 GPIO expander (unipolar stepper on expander pins)
-Expander sx1509(SX1509_ADDRESS, SX1509_A_PIN, SX1509_B_PIN, SX1509_C_PIN, SX1509_D_PIN);
+// Define constructor for SX1509 GPIO expander (motors are added in setup())
+Expander sx1509(SX1509_ADDRESS);
+int sx1509_motor_1 = -1;

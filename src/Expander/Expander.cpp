@@ -1,137 +1,68 @@
 #include "Expander.h"
 
 // Constructor
-Expander::Expander(
-      uint8_t address,
-      uint8_t pin_a,
-      uint8_t pin_b,
-      uint8_t pin_c,
-      uint8_t pin_d) {
+Expander::Expander(uint8_t address) {
   this->address = address;
-
-  stepper_pin_arr[0] = pin_a;
-  stepper_pin_arr[1] = pin_b;
-  stepper_pin_arr[2] = pin_c;
-  stepper_pin_arr[3] = pin_d;
-
-  stepper_shift_reg = 0x03; // Phase A = 8'b0000_0011
-  step_time_msec = 1;
-
-  for (int i = 0; i < STEPPER_NUM_PHASES; i++) {
-    gpio_pin_state_arr[i] = false;
-  }
+  initialized = false;
+  used_pins = 0;
+  unipolar_count = 0;
 }
 
 
-// Initialize the SX1509 device and put the stepper in a known state
+// Initialize the SX1509 device
 bool Expander::begin(TwoWire &wire_port) {
-  if (gpio.begin(address, wire_port) == false) {
-    return false;
-  }
-
-  // Set pinMode of GPIO expander pins
-  for (int i = 0; i < STEPPER_NUM_PHASES; i++) {
-    gpio.pinMode(stepper_pin_arr[i], OUTPUT);
-  }
-
-  // Initialize stepper motor in known state (A)
-  stepper_shift_reg = 0x03; // Phase A = 8'b0000_0011
-  for (int i = 0; i < STEPPER_NUM_PHASES; i++) {
-    gpio_pin_state_arr[i] = (i == 0);
-    gpio.digitalWrite(stepper_pin_arr[i], gpio_pin_state_arr[i] ? HIGH : LOW);
-  }
-
-  // Set default stepper speed
-  set_stepper_speed(5);
-
-  return true;
+  initialized = (gpio.begin(address, wire_port) != 0);
+  return initialized;
 }
 
 
-// Move the stepper a signed number of half-steps (blocking)
-void Expander::stepper_step(unsigned long steps) {
-  if (steps == 0) {
-    return;
+// Assign 4 expander pins to a new unipolar motor and initialize it
+int Expander::add_unipolar(uint8_t pin_a, uint8_t pin_b, uint8_t pin_c, uint8_t pin_d) {
+  const uint8_t pins[GpioUnipolar::NUM_PHASES] = {pin_a, pin_b, pin_c, pin_d};
+
+  if (!initialized) {
+    Serial.println("ERROR: Expander::begin() must succeed before adding motors");
+    return -1;
   }
 
-  for (int i = 0; i < steps; i++) {
-    stepper_shift();
-    stepper_set_phases();
-    delay(step_time_msec);
-  }
-}
-
-
-// Set the stepper speed in RPM (clamped to the min/max step delay)
-void Expander::set_stepper_speed(int speed_rpm) {
-  step_time_msec = (uint16_t)(60000.0f / ((float)STEPPER_STEPS_PER_REV * (float)speed_rpm));
-
-  if (step_time_msec < STEPPER_MIN_DELAY_PER_STEP_MSEC) {
-    step_time_msec = STEPPER_MIN_DELAY_PER_STEP_MSEC;
-  }
-  else if (step_time_msec > STEPPER_MAX_DELAY_PER_STEP_MSEC) {
-    step_time_msec = STEPPER_MAX_DELAY_PER_STEP_MSEC;
+  if (unipolar_count >= MAX_UNIPOLAR) {
+    Serial.printf("ERROR: Expander already has the maximum of %d unipolar motors", MAX_UNIPOLAR);
+    Serial.println();
+    return -1;
   }
 
-  Serial.printf("Stepper delay at %d RPM = %d msec", speed_rpm, step_time_msec);
-  Serial.println();
-}
+  // Check pins are valid, not repeated, and not used by another motor
+  uint16_t new_pins = 0;
+  for (int i = 0; i < GpioUnipolar::NUM_PHASES; i++) {
+    uint16_t pin_bit = (pins[i] < SX1509_NUM_PINS) ? ((uint16_t)1 << pins[i]) : 0;
 
-
-// Set motor direction
-void Expander::set_direction(int dir) {
-  if (dir == 1 || dir == -1) direction = dir;
-  else Serial.println("ERROR: Stepper motor invalid direction");
-}
-
-
-// Update continuous private variable
-void Expander::set_continuous(bool cont) {
-  continuous = cont;
-}
-
-
-// Get continuous private variable
-bool Expander::get_continuous() {
-  return continuous;
-}
-
-
-// Rotate the shift register one bit in the given direction
-void Expander::stepper_shift() {
-  uint8_t wrap_bit;
-
-  if (direction > 0) {
-    wrap_bit = (stepper_shift_reg >> 7) & 0x1;  // Get only the MSB of shift reg
-    stepper_shift_reg = stepper_shift_reg << 1; // shift register 1 bit left
-  }
-  else {
-    wrap_bit = (stepper_shift_reg & 0x1) << 7;  // Get only the LSB of shift reg
-    stepper_shift_reg = stepper_shift_reg >> 1; // shift register 1 bit right
-  }
-
-  stepper_shift_reg = stepper_shift_reg | wrap_bit;
-}
-
-
-// Translate the shift register into expander pin outputs (only writes changed pins)
-void Expander::stepper_set_phases() {
-  uint8_t phase_mask = 0x3;
-
-  for (int i = 0; i < STEPPER_NUM_PHASES; i++) {
-    if ((stepper_shift_reg & phase_mask) != 0) {
-      if (gpio_pin_state_arr[i] == false) {
-        gpio.digitalWrite(stepper_pin_arr[i], HIGH);
-        gpio_pin_state_arr[i] = true;
-      }
-    }
-    else {
-      if (gpio_pin_state_arr[i] == true) {
-        gpio.digitalWrite(stepper_pin_arr[i], LOW);
-        gpio_pin_state_arr[i] = false;
-      }
+    if (pin_bit == 0 || (new_pins & pin_bit) != 0 || (used_pins & pin_bit) != 0) {
+      Serial.printf("ERROR: Expander pin %d is invalid or already in use", pins[i]);
+      Serial.println();
+      return -1;
     }
 
-    phase_mask = phase_mask << 2;
+    new_pins |= pin_bit;
   }
+
+  used_pins |= new_pins;
+  unipolar_arr[unipolar_count].attach(&gpio, pins);
+
+  return unipolar_count++;
+}
+
+
+// Access a motor by the index returned from add_unipolar()
+GpioUnipolar &Expander::motor(int index) {
+  if (index < 0 || index >= unipolar_count) {
+    return unattached_motor;
+  }
+
+  return unipolar_arr[index];
+}
+
+
+// Number of motors added so far
+uint8_t Expander::num_unipolar() {
+  return unipolar_count;
 }

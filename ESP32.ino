@@ -34,6 +34,10 @@ void setup() {
     while (1); // stall out forever
   }
 
+  // Add unipolar motors to the GPIO expander
+  sx1509_motor_1 = sx1509.add_unipolar(SX1509_M1_A_PIN, SX1509_M1_B_PIN, SX1509_M1_C_PIN, SX1509_M1_D_PIN);
+  if (sx1509_motor_1 < 0) Serial.println("SX1509 motor 1 could not be added.");
+
   // Setup webserver
   Website_setup();
 
@@ -45,7 +49,9 @@ void loop() {
 
   if(bipolar_stepper.get_continuous()) bipolar_stepper.step(1);
   if(unipolar_stepper.get_continuous()) unipolar_stepper.step(1);
-  if(sx1509.get_continuous()) sx1509.stepper_step(1);
+  for (int i = 0; i < sx1509.num_unipolar(); i++) {
+    if(sx1509.motor(i).get_continuous()) sx1509.motor(i).step(1);
+  }
   
   delay(10);
 }

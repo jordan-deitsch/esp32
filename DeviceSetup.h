@@ -47,16 +47,18 @@ extern int servo_angle;      // servo position in degrees
 
 // ===========================
 // Define SX1509 I2C address and pin usage
+// Each unipolar motor uses 4 expander pins (up to 4 motors on pins 0-15)
 // ===========================
 inline constexpr uint8_t SX1509_ADDRESS = 0x3E; // SX1509 I2C address: set by ADDR1 and ADDR0 pins
-inline constexpr uint8_t SX1509_A_PIN = 0;
-inline constexpr uint8_t SX1509_B_PIN = 1;
-inline constexpr uint8_t SX1509_C_PIN = 2;
-inline constexpr uint8_t SX1509_D_PIN = 3;
+inline constexpr uint8_t SX1509_M1_A_PIN = 0;   // Unipolar motor 1
+inline constexpr uint8_t SX1509_M1_B_PIN = 1;
+inline constexpr uint8_t SX1509_M1_C_PIN = 2;
+inline constexpr uint8_t SX1509_M1_D_PIN = 3;
 
 // ===========================
 // Declare SX1509 GPIO expander instance
 // ===========================
 extern Expander sx1509;
+extern int sx1509_motor_1;   // Motor index from sx1509.add_unipolar() (-1 = not added)
 
 #endif
