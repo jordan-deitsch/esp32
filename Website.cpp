@@ -29,11 +29,11 @@ void motorStart(int motor, int direction)
     // Motor driver settings:
     if (motor == 1) {
         bipolar_stepper.set_direction(direction);
-        bipolar_stepper.continuous = true;
+        bipolar_stepper.set_continuous(true);
     }
     else if (motor == 2) {
         unipolar_stepper.set_direction(direction);
-        unipolar_stepper.continuous = true;
+        unipolar_stepper.set_continuous(true);
     }
 }
 
@@ -45,10 +45,10 @@ void motorStop(int motor)
 
     // Motor driver settings:
     if (motor == 1) {
-        bipolar_stepper.continuous = false;
+        bipolar_stepper.set_continuous(false);
     }
     else if (motor == 2) {
-        unipolar_stepper.continuous = false;
+        unipolar_stepper.set_continuous(false);
     }
 }
 

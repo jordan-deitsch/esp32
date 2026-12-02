@@ -1,8 +1,11 @@
 #include "DeviceSetup.h"
+#include "Wire.h"
 #include "Website.h"
+#include "src/SX1509/SX1509.h"
 #include "src/BipolarStepper/BipolarStepper.h"
 #include "src/UnipolarStepper/UnipolarStepper.h"
 #include <ESP32Servo.h>
+#include <SparkFunSX1509.h>
 
 void setup() {
   // Allow allocation of all timers
@@ -16,35 +19,36 @@ void setup() {
 
   // Setup serial port
   Serial.begin(115200);
-  Serial.println("Board configured");
+  Serial.setDebugOutput(true);
+  Serial.println();
+
+  Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, I2C_FREQUENCY);
+
+  // Initialize GPIO expander
+  if (gpio.begin(SX1509_ADDRESS) == true)
+  {
+    Serial.println("SX1509 device found. I2C connections are good.");
+    SX1509_setup();
+  }
+  else
+  {
+    Serial.println("SX1509 device not found. Check wiring.");
+    while (1); // stall out forever
+  }
 
   // Setup webserver
   Website_setup();
+
+  Serial.println("Board configured");
 }
 
 void loop() {
   Website_loop();
 
-  // if (Serial.available() > 0) {
-  //   int angle = Serial.parseInt();
-
-  //   // Only update if a valid angle was received
-  //   if (angle >= 0 && angle <= 180) {
-  //     myservo.write(angle);
-
-  //      Serial.print("Servo angle: ");
-  //      Serial.println(angle);
-  //   }
-  // }
-
-  // // Step unipolar stepper
-  unipolar_stepper.step(1);
-
-  // if(bipolar_stepper.continuous) bipolar_stepper.step(1);
-  // if(unipolar_stepper.continuous) unipolar_stepper.step(1);
+  if(bipolar_stepper.get_continuous()) bipolar_stepper.step(1);
+  if(unipolar_stepper.get_continuous()) unipolar_stepper.step(1);
   
   delay(10);
-
 }
 
 

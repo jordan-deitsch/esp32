@@ -30,15 +30,6 @@ BipolarStepper::BipolarStepper(
 }
 
 
-// Set motor direction
-void BipolarStepper::set_direction(int dir) {
-  direction = dir;
-  if (direction == 1) digitalWrite(dir_pin, HIGH);
-  else if (direction == -1) digitalWrite(dir_pin, LOW);
-  else Serial.println("ERROR: Stepper motor invalid direction");
-}
-
-
 // Generate step pulses
 void BipolarStepper::step(unsigned long steps) {
   for (unsigned long i = 0; i < steps; i++) {
@@ -51,6 +42,27 @@ void BipolarStepper::step(unsigned long steps) {
     // Inrement step counter for absolute position measurement
     number_of_steps = number_of_steps + direction;
   }
+}
+
+
+// Set motor direction
+void BipolarStepper::set_direction(int dir) {
+  direction = dir;
+  if (direction == 1) digitalWrite(dir_pin, HIGH);
+  else if (direction == -1) digitalWrite(dir_pin, LOW);
+  else Serial.println("ERROR: Stepper motor invalid direction");
+}
+
+
+// Update continuous private variable
+void BipolarStepper::set_continuous(bool cont) {
+  continuous = cont;
+}
+
+
+// Get continuous private variable
+bool BipolarStepper::get_continuous() {
+  return continuous;
 }
 
 

@@ -6,6 +6,13 @@
 #include <ESP32Servo.h>
 
 // ===========================
+// Define ESP32 I2C pins and frequency
+// ===========================
+inline constexpr uint32_t I2C_SCL_PIN = 23;
+inline constexpr uint32_t I2C_SDA_PIN = 22;
+inline constexpr uint32_t I2C_FREQUENCY = 400000;
+
+// ===========================
 // Define Bipolar Stepper Motor Driver pins
 // ===========================
 #define STEP_PIN    (14) 
@@ -25,7 +32,7 @@
 // ===========================
 // Define Servo pins and timing values
 // ===========================
-#define SERVO_PIN (19)
+#define SERVO_PIN (32)
 #define SERVO_MIN_US (500)
 #define SERVO_MAX_US (2500)
 
@@ -37,5 +44,13 @@ extern UnipolarStepper unipolar_stepper;
 extern Servo myservo;
 extern int servo_angle;      // servo position in degrees
 
+// ===========================
+// Define SX1509 I2C address and pin usage
+// ===========================
+inline constexpr uint8_t SX1509_ADDRESS = 0x3E; // SX1509 I2C address: set by ADDR1 and ADDR0 pins
+inline constexpr uint8_t SX1509_A_PIN = 0;
+inline constexpr uint8_t SX1509_B_PIN = 1;
+inline constexpr uint8_t SX1509_C_PIN = 2;
+inline constexpr uint8_t SX1509_D_PIN = 3;
 
 #endif

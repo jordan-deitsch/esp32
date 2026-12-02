@@ -22,13 +22,13 @@ public:
     int ms2_pin);
 
   // Public instance variables
-  bool continuous;
 
   // Public functions
   void step(unsigned long steps);
   void set_direction(int dir);
+  void set_continuous(bool cont);
+  bool get_continuous();
     
-
 private:
   int step_pin;
   int dir_pin;
@@ -36,9 +36,11 @@ private:
   int ms1_pin;
   int ms2_pin;
   int direction;
+  bool continuous;
   signed long number_of_steps;
   MicrostepMode_t microstep_mode;
 
+  // Private functions
   void set_microstep_mode(MicrostepMode_t mode);
 };
 

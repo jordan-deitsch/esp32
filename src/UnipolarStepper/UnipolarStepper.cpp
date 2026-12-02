@@ -31,13 +31,6 @@ UnipolarStepper::UnipolarStepper(
 }
 
 
-// Set motor direction
-void UnipolarStepper::set_direction(int dir) {
-  if (dir == 1 || dir == -1) direction = dir;
-  else Serial.println("ERROR: Stepper motor invalid direction");
-}
-
-
 // Generate step pulses
 void UnipolarStepper::step(unsigned long steps) {
   for (unsigned long i = 0; i < steps; i++) {
@@ -54,6 +47,26 @@ void UnipolarStepper::step(unsigned long steps) {
     delayMicroseconds(500);
   }
 }
+
+
+// Set motor direction
+void UnipolarStepper::set_direction(int dir) {
+  if (dir == 1 || dir == -1) direction = dir;
+  else Serial.println("ERROR: Stepper motor invalid direction");
+}
+
+
+// Update continuous private variable
+void UnipolarStepper::set_continuous(bool cont) {
+  continuous = cont;
+}
+
+
+// Get continuous private variable
+bool UnipolarStepper::get_continuous() {
+  return continuous;
+}
+
 
 // Translate position byte into pin outputs
 void UnipolarStepper::drive_output() {
