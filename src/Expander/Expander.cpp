@@ -49,13 +49,13 @@ bool Expander::begin(TwoWire &wire_port) {
 
 
 // Move the stepper a signed number of half-steps (blocking)
-void Expander::stepper_move(int num_steps) {
-  if (num_steps == 0) {
+void Expander::stepper_step(unsigned long steps) {
+  if (steps == 0) {
     return;
   }
 
-  for (int i = 0; i < abs(num_steps); i++) {
-    stepper_shift(num_steps);
+  for (int i = 0; i < steps; i++) {
+    stepper_shift();
     stepper_set_phases();
     delay(step_time_msec);
   }
@@ -78,11 +78,30 @@ void Expander::set_stepper_speed(int speed_rpm) {
 }
 
 
+// Set motor direction
+void Expander::set_direction(int dir) {
+  if (dir == 1 || dir == -1) direction = dir;
+  else Serial.println("ERROR: Stepper motor invalid direction");
+}
+
+
+// Update continuous private variable
+void Expander::set_continuous(bool cont) {
+  continuous = cont;
+}
+
+
+// Get continuous private variable
+bool Expander::get_continuous() {
+  return continuous;
+}
+
+
 // Rotate the shift register one bit in the given direction
-void Expander::stepper_shift(int dir) {
+void Expander::stepper_shift() {
   uint8_t wrap_bit;
 
-  if (dir > 0) {
+  if (direction > 0) {
     wrap_bit = (stepper_shift_reg >> 7) & 0x1;  // Get only the MSB of shift reg
     stepper_shift_reg = stepper_shift_reg << 1; // shift register 1 bit left
   }

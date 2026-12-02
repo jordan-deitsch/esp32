@@ -24,8 +24,11 @@ public:
   bool begin(TwoWire &wire_port = Wire);  // Returns false if the device is not found
 
   // Stepper motor control functions
-  void stepper_move(int num_steps);
+  void stepper_step(unsigned long steps);
   void set_stepper_speed(int speed_rpm);
+  void set_direction(int dir);
+  void set_continuous(bool cont);
+  bool get_continuous();
 
 private:
   // Private constants
@@ -40,11 +43,13 @@ private:
   uint8_t address;
   uint8_t stepper_shift_reg;
   uint16_t step_time_msec;
+  int direction;
+  bool continuous;
   uint8_t stepper_pin_arr[STEPPER_NUM_PHASES];
   bool gpio_pin_state_arr[STEPPER_NUM_PHASES];
 
   // Private functions
-  void stepper_shift(int dir);
+  void stepper_shift();
   void stepper_set_phases();
 };
 

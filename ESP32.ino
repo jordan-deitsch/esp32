@@ -45,6 +45,7 @@ void loop() {
 
   if(bipolar_stepper.get_continuous()) bipolar_stepper.step(1);
   if(unipolar_stepper.get_continuous()) unipolar_stepper.step(1);
+  if(sx1509.get_continuous()) sx1509.stepper_step(1);
   
   delay(10);
 }
