@@ -4,6 +4,7 @@
 #include "DeviceSetup.h"
 #include "src/BipolarStepper/BipolarStepper.h"
 #include "src/UnipolarStepper/UnipolarStepper.h"
+#include "src/Expander/Expander.h"
 
 
 

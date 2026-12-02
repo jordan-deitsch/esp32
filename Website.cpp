@@ -16,8 +16,11 @@ WebServer server(80);
 // Motor Control Functions
 // ==========================================
 
-// Replace these functions with your actual
-// stepper driver control implementation.
+// Motor IDs used by the webpage buttons:
+//   1 = Bipolar stepper (ESP32 pins)
+//   2 = Unipolar stepper (ESP32 pins)
+//   3 = Unipolar stepper (SX1509 expander)
+const int NUM_WEB_MOTORS = 3;
 
 void motorStart(int motor, int direction)
 {
@@ -34,7 +37,8 @@ void motorStart(int motor, int direction)
     else if (motor == 2) {
         unipolar_stepper.set_direction(direction);
         unipolar_stepper.set_continuous(true);
-
+    }
+    else if (motor == 3) {
         sx1509.motor(sx1509_motor_1).set_direction(direction);
         sx1509.motor(sx1509_motor_1).set_continuous(true);
     }
@@ -52,6 +56,8 @@ void motorStop(int motor)
     }
     else if (motor == 2) {
         unipolar_stepper.set_continuous(false);
+    }
+    else if (motor == 3) {
         sx1509.motor(sx1509_motor_1).set_continuous(false);
     }
 }
@@ -80,6 +86,15 @@ const char webpage[] PROGMEM = R"rawliteral(
 
         h1 {
             color: #222222;
+        }
+
+        h2 {
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            margin-top: 0;
+            color: #666666;
         }
 
         .motor {
@@ -122,38 +137,59 @@ const char webpage[] PROGMEM = R"rawliteral(
     <h1>ESP32 Motor Controller</h1>
 
     <div class="motor">
-        <h2>Motor 1</h2>
+        <h2>Motor 1: Bipolar Stepper</h2>
+        <p class="subtitle">Driven directly from ESP32 pins</p>
 
         <button
             onpointerdown="startMotor(1,-1,event)"
             onpointerup="stopMotor(1)"
             onpointercancel="stopMotor(1)">
-            Reverse
+            Motor 1<br>Reverse
         </button>
 
         <button
             onpointerdown="startMotor(1,1,event)"
             onpointerup="stopMotor(1)"
             onpointercancel="stopMotor(1)">
-            Forward
+            Motor 1<br>Forward
         </button>
     </div>
 
     <div class="motor">
-        <h2>Motor 2</h2>
+        <h2>Motor 2: Unipolar Stepper</h2>
+        <p class="subtitle">Driven directly from ESP32 pins</p>
 
         <button
             onpointerdown="startMotor(2,-1,event)"
             onpointerup="stopMotor(2)"
             onpointercancel="stopMotor(2)">
-            Reverse
+            Motor 2<br>Reverse
         </button>
 
         <button
             onpointerdown="startMotor(2,1,event)"
             onpointerup="stopMotor(2)"
             onpointercancel="stopMotor(2)">
-            Forward
+            Motor 2<br>Forward
+        </button>
+    </div>
+
+    <div class="motor">
+        <h2>Motor 3: Unipolar Stepper</h2>
+        <p class="subtitle">Driven through the SX1509 GPIO expander</p>
+
+        <button
+            onpointerdown="startMotor(3,-1,event)"
+            onpointerup="stopMotor(3)"
+            onpointercancel="stopMotor(3)">
+            Motor 3<br>Reverse
+        </button>
+
+        <button
+            onpointerdown="startMotor(3,1,event)"
+            onpointerup="stopMotor(3)"
+            onpointercancel="stopMotor(3)">
+            Motor 3<br>Forward
         </button>
     </div>
 
@@ -233,7 +269,7 @@ void handleMotor()
     int motor = server.arg("id").toInt();
     int direction = server.arg("dir").toInt();
 
-    if (motor < 1 || motor > 2 ||
+    if (motor < 1 || motor > NUM_WEB_MOTORS ||
         (direction != -1 && direction != 1)) {
 
         server.send(400, "text/plain", "Invalid motor command");
@@ -254,7 +290,7 @@ void handleStop()
 
     int motor = server.arg("id").toInt();
 
-    if (motor < 1 || motor > 2) {
+    if (motor < 1 || motor > NUM_WEB_MOTORS) {
         server.send(400, "text/plain", "Invalid motor ID");
         return;
     }
