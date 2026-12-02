@@ -7,6 +7,10 @@
 // A 4-phase unipolar stepper motor driven from 4 pins of an SX1509 GPIO expander.
 // Instances are owned by an Expander and attached with Expander::add_unipolar();
 // do not create them directly. Until a motor is attached, its methods do nothing.
+//
+// Stepping is non-blocking: step() and set_continuous() only request motion, and
+// update() (called every loop() via Expander::update()) takes at most one step
+// each time the step delay has elapsed, timed with millis().
 class GpioUnipolar {
 public:
   // Public constants
@@ -18,11 +22,15 @@ public:
   GpioUnipolar();
 
   // Stepper motor control functions
-  void step(unsigned long steps);   // Blocking: steps * step delay
+  void update();                    // Non-blocking: call often; takes a step when one is due
+  void step(unsigned long steps);   // Non-blocking: queue steps in the current direction
+  void stop();                      // Stop continuous mode and clear queued steps
   void set_speed(int speed_rpm);
   void set_direction(int dir);
-  void set_continuous(bool cont);
+  void set_continuous(bool cont);   // false also stops the motor (see stop())
   bool get_continuous();
+  unsigned long get_steps_remaining();
+  bool is_moving();
   bool is_attached();
 
 private:
@@ -40,11 +48,14 @@ private:
   uint16_t step_time_msec;
   int direction;
   bool continuous;
+  unsigned long steps_remaining;  // Queued steps from step()
+  unsigned long last_step_msec;   // millis() timestamp of the last step taken
   uint8_t pin_arr[NUM_PHASES];
   bool pin_state_arr[NUM_PHASES];
 
   // Private functions
   void attach(SX1509 *gpio, const uint8_t pins[NUM_PHASES]);
+  void take_step();
   void shift();
   void set_phases();
 };

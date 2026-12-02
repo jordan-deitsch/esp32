@@ -14,6 +14,7 @@
 //   sx1509.begin();
 //   int m = sx1509.add_unipolar(0, 1, 2, 3);   // returns motor index, or -1
 //   sx1509.motor(m).set_direction(1);
+// and in Arduino loop(), call sx1509.update() so the motors keep stepping.
 class Expander {
 public:
   // Public constants
@@ -29,6 +30,7 @@ public:
   int add_unipolar(uint8_t pin_a, uint8_t pin_b, uint8_t pin_c, uint8_t pin_d);  // Returns motor index, or -1 on error
   GpioUnipolar &motor(int index);       // Out-of-range index returns an unattached motor that does nothing
   uint8_t num_unipolar();
+  void update();  // Non-blocking: call every loop() to step all motors that are due
 
 private:
   // Private constants

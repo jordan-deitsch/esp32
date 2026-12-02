@@ -62,6 +62,14 @@ GpioUnipolar &Expander::motor(int index) {
 }
 
 
+// Step every motor that is due (non-blocking)
+void Expander::update() {
+  for (int i = 0; i < unipolar_count; i++) {
+    unipolar_arr[i].update();
+  }
+}
+
+
 // Number of motors added so far
 uint8_t Expander::num_unipolar() {
   return unipolar_count;
