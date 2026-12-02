@@ -10,6 +10,14 @@
 const char* ssid = "LogIntoMordor";
 const char* password = "1network2rule";
 
+// Time to wait for the WiFi network before falling back to access point mode
+const unsigned long WIFI_CONNECT_TIMEOUT_MSEC = 10000;
+
+// Access point used when the WiFi network can't be reached
+// (password must be at least 8 characters)
+const char* ap_ssid = "Not A Terminator";
+const char* ap_password = "12345678";
+
 // mDNS hostname: the webpage is reachable at http://esp32-motors.local
 const char* mdns_hostname = "esp32-motors";
 
@@ -328,23 +336,68 @@ void handleServo()
 // Setup
 // ==========================================
 
+// Called by the WiFi driver when a device joins the access point
+void onAccessPointClientConnected(WiFiEvent_t event, WiFiEventInfo_t info)
+{
+    Serial.print("Connection Opened: Number of Active Connections = ");
+    Serial.println(WiFi.softAPgetStationNum());
+}
+
+// Called by the WiFi driver when a device leaves the access point
+void onAccessPointClientDisconnected(WiFiEvent_t event, WiFiEventInfo_t info)
+{
+    Serial.print("Connection Closed: Number of Active Connections = ");
+    Serial.println(WiFi.softAPgetStationNum());
+}
+
 void Website_setup()
 {
-    // Connect to WiFi
+    // Connect to WiFi as a station, with a timeout
+    WiFi.mode(WIFI_STA);
     WiFi.begin(ssid, password);
 
-    Serial.print("Connecting to WiFi");
+    Serial.print("Connecting to WiFi \"");
+    Serial.print(ssid);
+    Serial.print("\"");
 
-    while (WiFi.status() != WL_CONNECTED) {
+    unsigned long connect_start_msec = millis();
+    while (WiFi.status() != WL_CONNECTED &&
+           millis() - connect_start_msec < WIFI_CONNECT_TIMEOUT_MSEC) {
         delay(500);
         Serial.print(".");
     }
 
     Serial.println();
-    Serial.println("WiFi Connected!");
 
-    Serial.print("ESP32 IP Address: ");
-    Serial.println(WiFi.localIP());
+    if (WiFi.status() == WL_CONNECTED) {
+        Serial.println("WiFi Connected!");
+
+        Serial.print("ESP32 IP Address: ");
+        Serial.println(WiFi.localIP());
+    }
+    else {
+        // Fall back to hosting our own WiFi network (access point)
+        Serial.println("WiFi connection timed out. Starting access point instead.");
+
+        WiFi.disconnect(true);
+        WiFi.mode(WIFI_AP);
+
+        // Report each device that joins or leaves the access point
+        WiFi.onEvent(onAccessPointClientConnected, ARDUINO_EVENT_WIFI_AP_STACONNECTED);
+        WiFi.onEvent(onAccessPointClientDisconnected, ARDUINO_EVENT_WIFI_AP_STADISCONNECTED);
+
+        if (WiFi.softAP(ap_ssid, ap_password)) {
+            Serial.print("Join WiFi \"");
+            Serial.print(ap_ssid);
+            Serial.println("\"");
+
+            Serial.print("ESP32 IP Address: ");
+            Serial.println(WiFi.softAPIP());
+        }
+        else {
+            Serial.println("ERROR: Access point failed to start.");
+        }
+    }
 
     // Start mDNS responder so the page is reachable by hostname
     if (MDNS.begin(mdns_hostname)) {
